@@ -570,3 +570,7 @@ nav{display:grid;gap:1px;padding:0 9px}.nav-item{border:0;background:transparent
 .photo-report-card>div{gap:7px}
 .photo-report-card textarea{min-height:58px;resize:vertical}
 @media(max-width:700px){.photo-report-meta{grid-template-columns:1fr}.photo-report-grid{grid-template-columns:1fr}}
+
+.photo-report-add-button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 12px;border-radius:7px;cursor:pointer}
+.photo-report-delete-button{align-self:flex-start;margin-top:4px;padding:6px 11px;border:1px solid #d7a3a3;border-radius:6px;background:#fff;color:#a12d2d;font-size:10px;font-weight:700;cursor:pointer}
+.photo-report-delete-button:hover{background:#fff1f1;border-color:#b94b4b}
