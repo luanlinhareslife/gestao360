@@ -29,6 +29,16 @@ async function readAll<T>(name: string, store: string): Promise<T[]> {
   });
   db.close(); return rows;
 }
+async function deletePhoto(id: string) {
+  const db = await openDb(REPORT_DB, REPORT_STORE);
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(REPORT_STORE, 'readwrite');
+    tx.objectStore(REPORT_STORE).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+}
 async function saveMany(items: PhotoRecord[]) {
   if (!items.length) return;
   const db = await openDb(REPORT_DB, REPORT_STORE);
@@ -95,6 +105,17 @@ export default function PhotoReportModule({ contract }: { contract: Contract }) 
   useEffect(() => { void reload(); setMeta(() => { try { return { ...emptyMeta(), ...JSON.parse(localStorage.getItem('photo-report-meta:' + contract.id) || '{}') }; } catch { return emptyMeta(); } }); void getBrandAsset(contract.cnpj, 'logo').then(brandAssetDataUrl).then(setLogoUrl).catch(() => setLogoUrl('')); }, [contract.id, contract.cnpj]);
   const updateMeta = (field: keyof ReportMeta, value: string) => setMeta(current => { const next = { ...current, [field]: value }; localStorage.setItem('photo-report-meta:' + contract.id, JSON.stringify(next)); return next; });
   const updateCaption = async (item: PhotoRecord, caption: string) => { const next = { ...item, caption }; await saveMany([next]); setPhotos(current => current.map(photo => photo.id === item.id ? next : photo)); };
+  const removePhoto = async (item: PhotoRecord) => {
+    const confirmed = window.confirm('Deseja excluir esta fotografia do Relatório Fotográfico? Os registros originais do Diário 360 não serão alterados.');
+    if (!confirmed) return;
+    try {
+      await deletePhoto(item.id);
+      setPhotos(current => current.filter(photo => photo.id !== item.id));
+      setMessage('Fotografia excluída do Relatório Fotográfico. O diário original foi preservado.');
+    } catch {
+      setMessage('Não foi possível excluir a fotografia. Tente novamente.');
+    }
+  };
   const addPhotos = async (files: FileList | null) => { if (!files?.length) return; const additions: PhotoRecord[] = Array.from(files).filter(file => file.type.startsWith('image/')).map(file => ({ id: crypto.randomUUID(), contractId: contract.id, diaryId: '', diaryNumber: 0, date: '', description: '', caption: '', name: file.name, type: file.type, blob: file, capturedAt: new Date().toISOString(), migrated: false })); await saveMany(additions); await reload(); setMessage(additions.length + ' foto(s) adicionada(s). Informe o serviço correspondente em cada legenda.'); };
   const visible = useMemo(() => photos.filter(item => {
     const term = search.trim().toLocaleLowerCase('pt-BR');
@@ -150,7 +171,7 @@ export default function PhotoReportModule({ contract }: { contract: Contract }) 
     </section>
     <div className="photo-report-migration"><div><strong>Importar fotografias dos diários já registrados</strong><p>Copie as fotos antigas para este relatório. Os diários originais permanecem preservados.</p></div><button className="primary-button" type="button" disabled={migrating} onClick={() => void migrateLegacyPhotos()}>{migrating ? 'Copiando fotografias...' : 'Copiar fotos dos diários'}</button></div>
     {message && <p className="photo-report-message" role="status">{message}</p>}
-    <div className="photo-report-tools"><label>Buscar por serviço ou nome do arquivo<input value={search} onChange={e => setSearch(e.target.value)} placeholder="Ex.: concretagem, forma, pintura" /></label><button type="button" className="outline-button" onClick={() => setSearch('')}>Limpar busca</button><label className="primary-button">+ Adicionar fotos<input type="file" accept="image/*" multiple hidden onChange={e => { void addPhotos(e.target.files); e.currentTarget.value=''; }} /></label><button type="button" className="primary-button" onClick={() => void printReport()} disabled={!visible.length}>Imprimir relatório</button></div>
-    {loading ? <div className="schedule-empty">Carregando fotografias...</div> : visible.length ? <div className="photo-report-grid">{visible.map(item => <article className="photo-report-card" key={item.id}><img src={URL.createObjectURL(item.blob)} alt={item.name} /><div><strong>{item.name}</strong><label>Serviço executado nesta foto<textarea value={item.caption ?? item.description ?? ''} onChange={e => { const value=e.target.value; setPhotos(current=>current.map(photo=>photo.id===item.id?{...photo,caption:value}:photo)); }} onBlur={e => void updateCaption(item,e.currentTarget.value)} placeholder="Ex.: Execução de forma e concretagem da estrutura" /></label><small>{item.migrated ? 'Foto importada do acervo dos diários' : 'Foto adicionada ao relatório'}</small></div></article>)}</div> : <div className="schedule-empty"><strong>Nenhuma fotografia encontrada</strong><p>Adicione imagens ou copie as fotografias dos diários existentes.</p></div>}
+    <div className="photo-report-tools"><label>Buscar por serviço ou nome do arquivo<input value={search} onChange={e => setSearch(e.target.value)} placeholder="Ex.: concretagem, forma, pintura" /></label><button type="button" className="outline-button" onClick={() => setSearch('')}>Limpar busca</button><label className="primary-button photo-report-add-button">+ Inserir nova foto<input type="file" accept="image/*" multiple hidden onChange={e => { void addPhotos(e.target.files); e.currentTarget.value=''; }} /></label><button type="button" className="primary-button" onClick={() => void printReport()} disabled={!visible.length}>Imprimir relatório</button></div>
+    {loading ? <div className="schedule-empty">Carregando fotografias...</div> : visible.length ? <div className="photo-report-grid">{visible.map(item => <article className="photo-report-card" key={item.id}><img src={URL.createObjectURL(item.blob)} alt={item.name} /><div><strong>{item.name}</strong><label>Serviço executado nesta foto<textarea value={item.caption ?? item.description ?? ''} onChange={e => { const value=e.target.value; setPhotos(current=>current.map(photo=>photo.id===item.id?{...photo,caption:value}:photo)); }} onBlur={e => void updateCaption(item,e.currentTarget.value)} placeholder="Ex.: Execução de forma e concretagem da estrutura" /></label><small>{item.migrated ? 'Foto importada do acervo dos diários' : 'Foto adicionada ao relatório'}</small><button type="button" className="photo-report-delete-button" onClick={() => void removePhoto(item)}>Excluir foto</button></div></article>)}</div> : <div className="schedule-empty"><strong>Nenhuma fotografia encontrada</strong><p>Adicione imagens ou copie as fotografias dos diários existentes.</p></div>}
   </div>;
 }
