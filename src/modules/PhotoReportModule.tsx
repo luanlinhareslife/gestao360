@@ -109,24 +109,32 @@ export default function PhotoReportModule({ contract }: { contract: Contract }) 
     if (!visible.length) { setMessage('Não há fotografias para imprimir com os filtros atuais.'); return; }
     const popup = window.open('', '_blank', 'width=1000,height=800');
     if (!popup) { setMessage('Permita janelas pop-up para imprimir o relatório.'); return; }
-    const period = meta.periodStart || meta.periodEnd ? (fmtDate(meta.periodStart) + ' a ' + fmtDate(meta.periodEnd)) : 'Não informado';
-    const logo = logoUrl ? '<img class="logo" src="' + logoUrl + '" alt="Logotipo da empresa">' : '<div class="company-name">' + esc(contract.contractor) + '</div>';
-    const chunks: PhotoRecord[][] = [];
-    for (let i = 0; i < visible.length; i += 4) chunks.push(visible.slice(i, i + 4));
-    const pages = chunks.map((chunk, index) => {
-      const cards = chunk.map(item => {
-        const src = URL.createObjectURL(item.blob);
-        return '<figure><img src="' + src + '" alt="' + esc(item.name) + '"><figcaption>' + esc(item.caption || item.description || 'Serviço não identificado') + '</figcaption></figure>';
+    try {
+      const signatureAsset = await getBrandAsset(contract.cnpj, 'signature');
+      const signatureUrl = await brandAssetDataUrl(signatureAsset);
+      const period = meta.periodStart || meta.periodEnd ? (fmtDate(meta.periodStart) + ' a ' + fmtDate(meta.periodEnd)) : 'Não informado';
+      const logo = logoUrl ? '<img class="logo" src="' + logoUrl + '" alt="Logotipo da empresa">' : '<div class="company-name">' + esc(contract.contractor) + '</div>';
+      const chunks: PhotoRecord[][] = [];
+      for (let i = 0; i < visible.length; i += 6) chunks.push(visible.slice(i, i + 6));
+      const pages = chunks.map((chunk, index) => {
+        const cards = chunk.map(item => {
+          const src = URL.createObjectURL(item.blob);
+          return '<figure><img src="' + src + '" alt="' + esc(item.name) + '"><figcaption>' + esc(item.caption || item.description || 'Serviço não identificado') + '</figcaption></figure>';
+        }).join('');
+        const head = '<header class="head">' + logo + '<div class="title"><h1>RELATÓRIO FOTOGRÁFICO</h1><p>REGISTRO VISUAL DA EXECUÇÃO CONTRATUAL</p></div></header>';
+        const details = '<section class="details"><p><b>CONTRATANTE:</b> ' + esc(contract.agency) + '</p><p><b>CONTRATADA:</b> ' + esc(contract.contractor) + '</p><p><b>CONTRATO Nº:</b> ' + esc(contract.number) + ' &nbsp;&nbsp; <b>PROCESSO Nº:</b> ' + esc(contract.process || 'Não informado') + '</p><p><b>OBRA / OBJETO:</b> ' + esc(contract.object) + '</p><p><b>LOCAL:</b> ' + esc(meta.location || 'Não informado') + '</p><p><b>PERÍODO DA MEDIÇÃO:</b> ' + esc(period) + '</p></section>';
+        const signatures = index === chunks.length - 1 ? '<div class="signatures"><div class="signature-block"><strong>FISCAL DA OBRA</strong><span>Assinatura</span><small>Nome / Matrícula</small></div><div class="signature-block">' + (signatureUrl ? '<img src="' + signatureUrl + '" alt="Assinatura do engenheiro responsável">' : '') + '<strong>ENGENHEIRO RESPONSÁVEL</strong><span>Assinatura</span><small>Responsável técnico pela empresa</small></div></div>' : '';
+        return '<main class="page">' + head + details + '<div class="photos">' + cards + '</div>' + signatures + '<div class="footer">' + esc(contract.contractor) + ' · Contrato nº ' + esc(contract.number) + '</div></main>';
       }).join('');
-      const head = '<header class="head">' + logo + '<div class="title"><h1>RELATÓRIO FOTOGRÁFICO</h1><p>REGISTRO VISUAL DA EXECUÇÃO CONTRATUAL</p></div></header>';
-      const details = index === 0 ? '<section class="details"><p><b>CONTRATANTE:</b> ' + esc(contract.agency) + '</p><p><b>CONTRATADA:</b> ' + esc(contract.contractor) + '</p><p><b>CONTRATO Nº:</b> ' + esc(contract.number) + ' &nbsp;&nbsp; <b>PROCESSO Nº:</b> ' + esc(contract.process || 'Não informado') + '</p><p><b>OBRA / OBJETO:</b> ' + esc(contract.object) + '</p><p><b>LOCAL:</b> ' + esc(meta.location || 'Não informado') + '</p><p><b>PERÍODO DA MEDIÇÃO:</b> ' + esc(period) + '</p></section>' : '';
-      return '<main class="page">' + head + details + '<div class="photos">' + cards + '</div><div class="footer">' + esc(contract.contractor) + ' · Contrato nº ' + esc(contract.number) + '</div></main>';
-    }).join('');
-    popup.document.open();
-    popup.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório Fotográfico - ' + esc(contract.number) + '</title><style>' +
-      '@page{size:A4;margin:10mm}*{box-sizing:border-box}body{font:9px Arial,Helvetica,sans-serif;color:#171717;margin:0;line-height:1.35}.page{height:277mm;max-height:277mm;overflow:hidden;border:1px solid #888;padding:7mm 6mm 8mm;position:relative;break-after:page;page-break-after:always}.page:last-child{break-after:auto;page-break-after:auto}.head{display:grid;grid-template-columns:130px 1fr;align-items:center;border:1px solid #777;min-height:62px;padding:5px 8px;margin-bottom:7px}.logo{max-width:120px;max-height:48px;object-fit:contain}.company-name{font-weight:bold;font-size:11px}.title{text-align:center}.title h1{font-size:20px;margin:0 0 3px;letter-spacing:.3px}.title p{font-size:8px;margin:0}.details{border:1px solid #777;padding:7px;margin-bottom:7px}.details p{margin:3px 0}.photos{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid #777;border-left:1px solid #777}.photos figure{margin:0;border-right:1px solid #777;border-bottom:1px solid #777;display:flex;flex-direction:column;align-items:center;justify-content:space-between;break-inside:avoid;height:84mm;padding:3px}.photos img{width:100%;height:72mm;object-fit:contain}.photos figcaption{width:100%;text-align:center;font-size:8px;font-weight:bold;text-transform:uppercase;padding:4px 2px 2px;border-top:1px solid #aaa;min-height:9mm}.footer{position:absolute;bottom:3mm;left:6mm;right:6mm;text-align:center;font-size:7px;color:#444;border-top:1px solid #aaa;padding-top:3px}</style></head><body>' + pages + '</body></html>');
-    popup.document.close();
-    popup.onload = () => popup.print();
+      popup.document.open();
+      popup.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório Fotográfico - ' + esc(contract.number) + '</title><style>' +
+        '@page{size:A4;margin:10mm}*{box-sizing:border-box}body{font:9px Arial,Helvetica,sans-serif;color:#171717;margin:0;line-height:1.3}.page{height:277mm;max-height:277mm;overflow:hidden;border:1px solid #888;padding:6mm 6mm 10mm;position:relative;break-after:page;page-break-after:always;display:flex;flex-direction:column}.page:last-child{break-after:auto;page-break-after:auto}.head{display:grid;grid-template-columns:130px 1fr;align-items:center;border:1px solid #777;min-height:54px;padding:4px 8px;margin-bottom:5px;flex-shrink:0}.logo{max-width:120px;max-height:44px;object-fit:contain}.company-name{font-weight:bold;font-size:11px}.title{text-align:center}.title h1{font-size:19px;margin:0 0 3px;letter-spacing:.3px}.title p{font-size:8px;margin:0}.details{border:1px solid #777;padding:5px 7px;margin-bottom:5px;flex-shrink:0}.details p{margin:2px 0;font-size:8px}.photos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:0;border-top:1px solid #777;border-left:1px solid #777;flex:1;min-height:0}.photos figure{margin:0;border-right:1px solid #777;border-bottom:1px solid #777;display:flex;flex-direction:column;align-items:center;justify-content:space-between;break-inside:avoid;min-height:0;padding:3px;overflow:hidden}.photos img{width:100%;height:calc(100% - 15px);min-height:0;object-fit:contain}.photos figcaption{width:100%;text-align:center;font-size:8px;font-weight:bold;text-transform:uppercase;padding:3px 2px 2px;border-top:1px solid #aaa;min-height:12px}.signatures{display:grid;grid-template-columns:1fr 1fr;gap:24mm;margin-top:8mm;padding:8mm 10mm 0;text-align:center;break-inside:avoid;align-items:end;justify-items:stretch;flex-shrink:0}.signature-block{position:relative;border-top:1px solid #222;padding:5px 8px 0;min-height:40px;font-size:7px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}.signature-block strong{display:block;font-size:8px;margin-bottom:2px}.signature-block span{font-size:7px}.signature-block small{font-size:6.5px}.signature-block img{display:block;position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);width:auto;max-width:115px;max-height:30px;object-fit:contain;object-position:center bottom}.footer{position:absolute;bottom:3mm;left:6mm;right:6mm;text-align:center;font-size:7px;color:#444;border-top:1px solid #aaa;padding-top:3px}</style></head><body>' + pages + '</body></html>');
+      popup.document.close();
+      popup.onload = () => popup.print();
+    } catch {
+      popup.close();
+      setMessage('Não foi possível preparar as assinaturas para impressão. Confira o cadastro da empresa e tente novamente.');
+    }
   };
 
   return <div className="photo-report">
