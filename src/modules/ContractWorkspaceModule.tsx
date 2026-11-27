@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { contracts as seedContracts, type Contract } from '../data/contracts';
 import { extractContractFromPdf, type ExtractedContract } from '../services/pdfContractAnalyzer';
 import NativeDiaryModule from './NativeDiaryModule';
+import PhotoReportModule from './PhotoReportModule';
 
-type WorkspaceTab = 'Resumo' | 'Tarefas' | 'Documentos' | 'Cronograma físico-financeiro' | 'Medições' | 'Diário 360';
+type WorkspaceTab = 'Resumo' | 'Tarefas' | 'Documentos' | 'Cronograma físico-financeiro' | 'Medições' | 'Diário 360' | 'Relatório Fotográfico';
 type Stage = {
   id: string;
   name: string;
@@ -101,6 +102,7 @@ const tabs: Array<{ name: WorkspaceTab; icon: string }> = [
   { name: 'Cronograma físico-financeiro', icon: '▥' },
   { name: 'Medições', icon: 'R$' },
   { name: 'Diário 360', icon: '▣' },
+  { name: 'Relatório Fotográfico', icon: '▧' },
 ];
 const STORAGE_KEY = 'gestao360.workSchedules.v1';
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -510,6 +512,7 @@ export default function ContractWorkspaceModule() {
             </div>}
             {tab === 'Medições' && <div className="contract-tab-panel"><h3>Medições deste contrato</h3><p>As planilhas, memórias de cálculo, protocolos, aprovações e pagamentos ficarão vinculados a esta pasta. A consolidação geral será exibida na aba Medições da plataforma.</p></div>}
             {tab === 'Diário 360' && <div className="contract-tab-panel contract-diary-panel"><div className="contract-diary-heading"><div><h3>Diário de Obras · Contrato {selected.number}</h3><p>Crie, edite e imprima os diários nesta pasta, sem abrir outra janela. A sequência e os registros são exclusivos deste contrato e permanecem na base oficial do Diário 360.</p><p className="contract-diary-company-note">A identificação da empresa responsável alimenta o cadastro da obra; logotipo e assinatura utilizados na impressão vêm do perfil oficial dessa empresa no Diário 360.</p></div><span>VINCULADO A ESTE CONTRATO</span></div><NativeDiaryModule key={selected.id} contract={selected} /></div>}
+            {tab === 'Relatório Fotográfico' && <div className="contract-tab-panel"><PhotoReportModule key={selected.id} contract={selected} /></div>}
           </> : <div className="schedule-empty"><strong>Nenhum contrato disponível nesta versão</strong><p>Os cadastros da versão web precisam ser integrados antes de aparecerem aqui.</p></div>}
         </div>
       </div>
