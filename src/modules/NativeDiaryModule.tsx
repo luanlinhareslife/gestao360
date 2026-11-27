@@ -143,9 +143,9 @@ export default function NativeDiaryModule({ contract }: { contract: Contract }) 
           <div class="bar">EQUIPE</div><table class="team-table"><tbody>${teamMarkup}</tbody></table>
           <div class="bar">EPIs</div><div class="ppe-list">${ppeMarkup}</div>
           <div class="weather"><strong>TEMPO:</strong> ${escapeHtml(entry.weather)} &nbsp;&nbsp; <strong>DATA:</strong> ${dateLabel(entry.date)}</div>
-          <div class="bar">SERVIÇOS EXECUTADOS</div><div class="content">${escapeHtml(entry.description)}</div>
-          <div class="bar">OCORRÊNCIAS</div><div class="content short">${escapeHtml(entry.occurrence || 'Nenhuma ocorrência registrada.')}</div>
-          <div class="bar">OBSERVAÇÕES DA FISCALIZAÇÃO / ENG. FISCAL DA OBRA</div><div class="content short">${escapeHtml(entry.observations || entry.fiscal || 'Sem observações.')}</div>
+          <div class="bar">SERVIÇOS EXECUTADOS</div><div class="content service-content">${escapeHtml(entry.description)}</div>
+          <div class="bar">OCORRÊNCIAS</div><div class="content short occurrence-content">${escapeHtml(entry.occurrence || 'Nenhuma ocorrência registrada.')}</div>
+          <div class="bar">OBSERVAÇÕES DA FISCALIZAÇÃO / ENG. FISCAL DA OBRA</div><div class="content short observation-content">${escapeHtml(entry.observations || entry.fiscal || 'Sem observações.')}</div>
           <div class="signatures"><div class="signature-block"><strong>FISCAL DA OBRA</strong><span>Assinatura</span><small>Nome / Matrícula</small></div><div class="signature-block">${signatureUrl ? '<img src="'+signatureUrl+'" alt="Assinatura do engenheiro responsável">' : ''}<strong>ENGENHEIRO RESPONSÁVEL</strong><span>Assinatura</span><small>Responsável técnico pela empresa</small></div></div>
           <div class="foot">Contrato ${escapeHtml(contract.number)} · Diário nº ${String(entry.number).padStart(2,'0')} · Emitido em ${new Date().toLocaleString('pt-BR')}</div>
         </main>`;
@@ -154,7 +154,7 @@ export default function NativeDiaryModule({ contract }: { contract: Contract }) 
       popup.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Diários - Contrato ${escapeHtml(contract.number)}</title><style>
         @page{size:A4;margin:10mm}*{box-sizing:border-box}
         body{font:9px Arial,Helvetica,sans-serif;color:#171717;margin:0;line-height:1.35}
-        .diary-page{height:277mm;max-height:277mm;overflow:hidden;break-after:page;page-break-after:always;padding:0}.diary-page:last-child{break-after:auto;page-break-after:auto}
+        .diary-page{height:277mm;max-height:277mm;overflow:hidden;display:flex;flex-direction:column;break-after:page;page-break-after:always;padding:0}.diary-page:last-child{break-after:auto;page-break-after:auto}
         .masthead{min-height:54px;border:1px solid #777;display:grid;grid-template-columns:130px minmax(0,1fr) 120px;align-items:center;padding:5px 10px;text-align:center;gap:10px;overflow:hidden}
         .company-mark{font-size:13px;font-weight:900;color:#174a73;text-align:left;min-width:0;overflow:hidden}.company-mark img{display:block;max-width:120px;max-height:48px;object-fit:contain;object-position:left center}.company-mark small{display:block;font-size:7px;color:#333;overflow-wrap:anywhere}
         .masthead h1{margin:0;font-size:23px;letter-spacing:.8px;color:#123452}.masthead h2{margin:5px 0 0;font-size:11px}.brand-caption{font-size:8px}
@@ -162,9 +162,9 @@ export default function NativeDiaryModule({ contract }: { contract: Contract }) 
         .bar{margin-top:5px;border:1px solid #777;text-align:center;font-weight:800;padding:3px;font-size:8px}
         .team-table{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;border-spacing:0;margin:2px 0 0;border:1px solid #777}.team-table td{border:1px solid #888!important;padding:2px 5px;font-size:7px;line-height:1.15;vertical-align:middle}.team-table td:first-child{width:78%;overflow-wrap:anywhere}.team-table td:last-child{width:22%;text-align:center;border-right:1px solid #888!important}
         .ppe-list{border:1px solid #888;padding:5px;display:flex;gap:8px;flex-wrap:wrap}.ppe{font-size:8px}.weather{border:1px solid #888;margin-top:6px;padding:6px;font-size:8px}
-        .content{border:1px solid #888;min-height:36px;padding:6px;white-space:pre-wrap;font-size:7.5px}.content.short{min-height:30px}
-        .signatures{display:grid;grid-template-columns:1fr 1fr;gap:24mm;margin:24px 10mm 0;text-align:center;break-inside:avoid;align-items:end;justify-items:stretch}.signature-block{position:relative;border-top:1px solid #222;padding:5px 8px 0;min-height:40px;font-size:7px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}.signature-block strong{display:block;font-size:8px;margin-bottom:2px}.signature-block span{font-size:7px}.signature-block small{font-size:6.5px}.signature-block img{display:block;position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);width:auto;max-width:115px;max-height:30px;object-fit:contain;object-position:center bottom}
-        .foot{margin-top:10px;border-top:1px solid #aaa;padding-top:4px;text-align:right;font-size:7px;color:#555}
+        .content{border:1px solid #888;min-height:58px;padding:8px;white-space:pre-wrap;font-size:7.5px}.content.short{min-height:30px}.content.occurrence-content{min-height:42px}.content.observation-content{min-height:48px}
+        .signatures{display:grid;grid-template-columns:1fr 1fr;gap:24mm;margin: auto 10mm 0;padding-top:18mm;text-align:center;break-inside:avoid;align-items:end;justify-items:stretch}.signature-block{position:relative;border-top:1px solid #222;padding:5px 8px 0;min-height:40px;font-size:7px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}.signature-block strong{display:block;font-size:8px;margin-bottom:2px}.signature-block span{font-size:7px}.signature-block small{font-size:6.5px}.signature-block img{display:block;position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);width:auto;max-width:115px;max-height:30px;object-fit:contain;object-position:center bottom}
+        .foot{margin-top:8px;border-top:1px solid #aaa;padding-top:4px;text-align:right;font-size:7px;color:#555}
         @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
       </style></head><body>${pages}<script>window.onload=()=>window.print()<\/script></body></html>`);
       popup.document.close();
