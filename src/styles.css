@@ -58,3 +58,42 @@ nav{display:grid;gap:1px;padding:0 9px}.nav-item{border:0;background:transparent
 .pending-note{margin-top:15px;padding:12px 14px;border-radius:8px;background:#edf6fc;border:1px solid #dce9f3;color:#657b8f;font-size:10px;line-height:1.55}
 @media(max-width:1250px){.pending-form{grid-template-columns:1fr 1fr}.pending-form .primary-button{grid-column:1/-1;justify-self:start}}
 @media(max-width:900px){.pending-page .pending-summary{grid-template-columns:1fr}.pending-form{grid-template-columns:1fr}.pending-form .primary-button{grid-column:auto}.pending-task-card{align-items:stretch;flex-direction:column}.pending-task-actions{width:100%}.pending-task-actions select{flex:1}}
+
+
+/* Controle de Prazos e Vigência */
+.deadline-rule-pill{background:#edf5fc;border:1px solid #d5e5f1;color:#0b4d7d;border-radius:30px;padding:9px 13px;font-size:10px;font-weight:800;white-space:nowrap}
+.deadline-intro{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid #dce7ef;border-radius:12px;padding:17px 20px;margin-bottom:18px}
+.deadline-intro-icon{width:40px;height:40px;border-radius:10px;background:#edf5fc;color:#0b4d7d;display:grid;place-items:center;font-size:25px;flex:0 0 auto}
+.deadline-intro strong{font-size:13px;color:#173957}.deadline-intro p{font-size:11px;line-height:1.55;color:#63798d;margin:5px 0 0}
+.deadline-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.deadline-summary>div{background:#fff;border:1px solid #e0e7ee;border-radius:10px;padding:14px 16px}
+.deadline-summary span,.deadline-summary small{display:block}.deadline-summary span{font-size:10px;color:#647c91}.deadline-summary strong{display:block;font-size:26px;color:#123e63;margin:4px 0}.deadline-summary small{font-size:9px;color:#8092a1}
+.deadline-workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:18px;align-items:start}
+.deadline-panel,.deadline-alert-panel{background:#fff;border:1px solid #e0e7ee;border-radius:12px;padding:19px;min-width:0}
+.deadline-panel-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:15px}
+.deadline-panel-heading h2{font-size:19px;color:#173957;margin:4px 0 0}.deadline-panel-heading h3{font-size:15px;color:#173957;margin:4px 0 0}.deadline-panel-heading>span{font-size:10px;color:#71869a}
+.deadline-field{display:grid;gap:6px;font-size:10px;font-weight:800;color:#3b5870;margin-bottom:12px}
+.deadline-field input,.deadline-field select{width:100%;min-width:0;height:39px;border:1px solid #d9e3eb;border-radius:7px;padding:0 10px;background:#fff;color:#173957;font:inherit;font-weight:500;outline-color:#1470d2}
+.deadline-contract-context{display:grid;gap:4px;padding:12px;background:#f5f9fc;border:1px solid #e4edf4;border-radius:8px;margin:12px 0 16px}
+.deadline-contract-context strong{font-size:12px;color:#173957}.deadline-contract-context span{font-size:10px;color:#506d85}.deadline-contract-context small{font-size:9px;line-height:1.45;color:#71869a}
+.deadline-form{border-top:1px solid #edf1f5;padding-top:14px}.deadline-form h3,.deadline-amendment-form h3{margin:0 0 5px;font-size:14px;color:#173957}.deadline-form>p{font-size:10px;color:#71869a;line-height:1.5;margin:0 0 14px}
+.deadline-date-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.deadline-date-grid>div{background:#f8fafc;border:1px solid #e8edf2;border-radius:8px;padding:10px}
+.deadline-date-grid span,.deadline-date-grid strong{display:block}.deadline-date-grid span{font-size:8px;color:#778b9d;text-transform:uppercase;letter-spacing:.45px}.deadline-date-grid strong{font-size:11px;color:#294a64;margin-top:5px}
+.deadline-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.deadline-actions .primary-button,.deadline-form .primary-button,.deadline-form-actions .primary-button{padding:10px 14px;font-size:10px}
+.deadline-delete,.deadline-cancel{border:1px solid #dce4eb;background:#fff;color:#65798b;border-radius:7px;padding:9px 12px;font-size:10px;cursor:pointer}
+.deadline-amendment-form{margin-top:17px;padding:15px;background:#f7fafc;border:1px solid #dce7ef;border-radius:9px}
+.deadline-form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.deadline-form-actions{display:flex;gap:9px;align-items:center}
+.deadline-history{border-top:1px solid #e9eef2;margin-top:20px;padding-top:16px}.deadline-history-item{border:1px solid #e2e9ef;border-left:3px solid #1470d2;border-radius:8px;padding:11px;margin-bottom:9px}.deadline-history-top{display:flex;justify-content:space-between;gap:12px}.deadline-history-top strong{font-size:11px;color:#173957}.deadline-history-top span{font-size:9px;color:#6d8295}
+.deadline-history-item p{font-size:9px;line-height:1.5;color:#536e84;margin:7px 0 0;overflow-wrap:anywhere}.deadline-history-item small{display:block;margin-top:8px;font-size:8px;color:#8191a0}
+.deadline-alert-help{font-size:10px;line-height:1.5;color:#71869a;margin:-5px 0 13px}
+.deadline-alert-item{border:1px solid #e1e8ef;border-radius:9px;padding:12px;margin-bottom:9px}.deadline-alert-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.deadline-alert-top small{font-size:9px;color:#71869a;text-transform:uppercase;font-weight:800}
+.deadline-tone{border-radius:20px;padding:4px 8px;font-size:8px;font-weight:900}.deadline-tone.success{background:#e8f8ef;color:#177044}.deadline-tone.warning{background:#fff2d9;color:#946000}.deadline-tone.danger{background:#fdeaea;color:#a32626}.deadline-tone.neutral{background:#edf1f4;color:#617588}
+.deadline-alert-item>strong,.deadline-alert-item>span,.deadline-alert-item>small{display:block}.deadline-alert-item>strong{font-size:11px;color:#173957}.deadline-alert-item>span{font-size:9px;color:#657d92;margin-top:3px}.deadline-alert-item>small{font-size:9px;color:#71869a;margin-top:6px}
+.deadline-alert-item button{border:0;background:transparent;color:#0b4d7d;font-size:9px;font-weight:800;padding:8px 0 0;cursor:pointer}
+.deadline-alert-legend{display:grid;gap:5px;margin-top:14px;padding:12px;background:#f5f9fc;border:1px solid #e3edf4;border-radius:8px}.deadline-alert-legend strong{font-size:10px;color:#173957}.deadline-alert-legend span{font-size:10px;color:#0b4d7d;font-weight:800}.deadline-alert-legend small{font-size:8px;color:#71869a;line-height:1.45}
+.deadline-empty{padding:15px;border:1px dashed #d4e0e9;border-radius:8px;color:#71869a;font-size:10px;line-height:1.5;text-align:center}
+.deadline-error{margin-top:12px;background:#fff1f1;border:1px solid #f1caca;color:#a32626;border-radius:7px;padding:10px;font-size:10px;line-height:1.4}
+.deadline-storage-note{font-size:9px;line-height:1.5;color:#7b8d9c;margin:14px 2px 0}
+@media(max-width:1100px){.deadline-workspace{grid-template-columns:1fr}.deadline-summary{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.deadline-summary{grid-template-columns:1fr}.deadline-form-row{grid-template-columns:1fr}.deadline-rule-pill{white-space:normal}}
