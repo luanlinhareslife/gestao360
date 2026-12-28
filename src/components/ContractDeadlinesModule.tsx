@@ -145,7 +145,7 @@ export default function ContractDeadlinesModule() {
     setExecutionStart('');
   };
 
-  const saveAmendment = (event: React.FormEvent<HTMLFormElement>) => {
+  const saveAmendment = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedTerm) return;
     if (!reason.trim() || !document.trim() || !eventDate) {
@@ -287,7 +287,7 @@ export default function ContractDeadlinesModule() {
         <aside className="deadline-alert-panel">
           <div className="deadline-panel-heading"><div><span className="eyebrow">RADAR PREVENTIVO</span><h2>Alertas de vencimento</h2></div></div>
           <p className="deadline-alert-help">O radar considera a data vigente após os aditivos e separa vigência de execução.</p>
-          {alerts.length ? alerts.map((item, index) => (
+          {alerts.length ? alerts.map(item => (
             <article className="deadline-alert-item" key={item.contract.id + item.type}>
               <div className="deadline-alert-top"><span className={`deadline-tone ${item.state.tone}`}>{item.state.label}</span><small>{item.type}</small></div>
               <strong>Contrato nº {item.contract.number}</strong>
