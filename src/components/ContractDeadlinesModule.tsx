@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { contracts } from '../data/contracts';
 
 type TermType = 'VIGÊNCIA' | 'EXECUÇÃO';
@@ -118,7 +118,7 @@ export default function ContractDeadlinesModule() {
     });
   }).sort((a, b) => (dayDifference(a.date) ?? 99999) - (dayDifference(b.date) ?? 99999)), [terms]);
 
-  const saveBaseline = (event: React.FormEvent<HTMLFormElement>) => {
+  const saveBaseline = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const days = Number(executionDays);
     if (!selectedContract || !validityEnd || !executionStart || !Number.isInteger(days) || days <= 0) {
